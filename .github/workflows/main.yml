@@ -20,11 +20,14 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: Compilar APK
+      - name: Igualar versiones Java/Kotlin y Compilar APK
         run: |
           DIR=$(find proyecto -name "build.gradle*" -exec dirname {} \; | sort | head -n 1)
           echo "Compilando en: $DIR"
           cd "$DIR"
+          sed -i 's/VERSION_1_8/VERSION_17/g' app/build.gradle*
+          sed -i 's/jvmTarget = "1.8"/jvmTarget = "17"/g' app/build.gradle*
+          sed -i "s/jvmTarget = '1.8'/jvmTarget = '17'/g" app/build.gradle*
           if [ -f "./gradlew" ]; then
             chmod +x gradlew
             ./gradlew assembleDebug
