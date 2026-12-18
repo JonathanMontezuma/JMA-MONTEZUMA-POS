@@ -20,14 +20,25 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: Igualar versiones Java/Kotlin y Compilar APK
+      - name: Forzar Java 17 y Compilar APK
         run: |
           DIR=$(find proyecto -name "build.gradle*" -exec dirname {} \; | sort | head -n 1)
           echo "Compilando en: $DIR"
           cd "$DIR"
-          sed -i 's/VERSION_1_8/VERSION_17/g' app/build.gradle*
-          sed -i 's/jvmTarget = "1.8"/jvmTarget = "17"/g' app/build.gradle*
-          sed -i "s/jvmTarget = '1.8'/jvmTarget = '17'/g" app/build.gradle*
+          cat << 'EOF' >> app/build.gradle*
+          
+          android {
+              compileOptions {
+                  sourceCompatibility JavaVersion.VERSION_17
+                  targetCompatibility JavaVersion.VERSION_17
+              }
+          }
+          tasks.withType(org.jetbrains.kotlin.gradle.tasks.KotlinCompile).configureEach {
+              kotlinOptions {
+                  jvmTarget = "17"
+              }
+          }
+          EOF
           if [ -f "./gradlew" ]; then
             chmod +x gradlew
             ./gradlew assembleDebug
