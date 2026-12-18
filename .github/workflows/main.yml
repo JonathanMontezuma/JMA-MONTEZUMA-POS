@@ -20,11 +20,13 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: Configurar Kotlin DSL 17 y Compilar APK
+      - name: Corregir código y Compilar APK
         run: |
           DIR=$(find proyecto -name "build.gradle*" -exec dirname {} \; | sort | head -n 1)
           echo "Compilando en: $DIR"
           cd "$DIR"
+          sed -i 's/private data class CartLine/data class CartLine/g; s/private class CartLine/class CartLine/g' app/src/main/java/com/jma/montezuma/pos/MainActivity.kt
+          sed -i 's/private data class Receipt/data class Receipt/g; s/private class Receipt/class Receipt/g' app/src/main/java/com/jma/montezuma/pos/MainActivity.kt
           cat << 'EOF' >> app/build.gradle.kts
 
           android {
