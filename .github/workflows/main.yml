@@ -20,22 +20,22 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: Forzar Java 17 y Compilar APK
+      - name: Configurar Kotlin DSL 17 y Compilar APK
         run: |
           DIR=$(find proyecto -name "build.gradle*" -exec dirname {} \; | sort | head -n 1)
           echo "Compilando en: $DIR"
           cd "$DIR"
-          cat << 'EOF' >> app/build.gradle*
-          
+          cat << 'EOF' >> app/build.gradle.kts
+
           android {
               compileOptions {
-                  sourceCompatibility JavaVersion.VERSION_17
-                  targetCompatibility JavaVersion.VERSION_17
+                  sourceCompatibility = JavaVersion.VERSION_17
+                  targetCompatibility = JavaVersion.VERSION_17
               }
           }
-          tasks.withType(org.jetbrains.kotlin.gradle.tasks.KotlinCompile).configureEach {
-              kotlinOptions {
-                  jvmTarget = "17"
+          tasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinCompile>().configureEach {
+              compilerOptions {
+                  jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17)
               }
           }
           EOF
