@@ -1,0 +1,39 @@
+name: Compilar APK
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Descomprimir proyecto
+        run: |
+          unzip -q JMA_MONTEZUMA_POS_v0.3_codigo_fuente.zip -d proyecto
+
+      - name: Configurar Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Compilar APK
+        run: |
+          DIR=$(find proyecto -name "build.gradle*" -exec dirname {} \; | sort | head -n 1)
+          echo "Compilando en: $DIR"
+          cd "$DIR"
+          if [ -f "./gradlew" ]; then
+            chmod +x gradlew
+            ./gradlew assembleDebug
+          else
+            gradle assembleDebug
+          fi
+
+      - name: Subir APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: JMA-MONTEZUMA-POS-debug
+          path: "**/build/outputs/apk/debug/*.apk"
